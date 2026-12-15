@@ -20,9 +20,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // Imagens do carrossel (coloque os arquivos em public/img/carrossel/).
   readonly slides = [
-    '/img/carrosel1.jpg',
-    '/img/carossel2.jpg',
-    '/img/carossel 3.jpg'
+    '/img/carrossel1.jpg',
+    '/img/carrossel2.jpg',
+    '/img/carrossel3.jpg'
   ];
   slideAtivo = 0;
   private carrosselTimer?: ReturnType<typeof setInterval>;
@@ -51,12 +51,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   iniciarCarrossel(): void {
     this.pausarCarrossel();
-
     // Respeita quem pediu menos animação no sistema operacional.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-
     this.carrosselTimer = setInterval(() => this.proximo(), 5000);
   }
 
