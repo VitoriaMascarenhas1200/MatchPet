@@ -20,9 +20,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // Imagens do carrossel (coloque os arquivos em public/img/carrossel/).
   readonly slides = [
-    '/img/carrossel/slide-1.jpg',
-    '/img/carrossel/slide-2.jpg',
-    '/img/carrossel/slide-3.jpg'
+    '/img/carrosel1.jpg',
+    '/img/carossel2.jpg',
+    '/img/carossel 3.jpg'
   ];
   slideAtivo = 0;
   private carrosselTimer?: ReturnType<typeof setInterval>;
