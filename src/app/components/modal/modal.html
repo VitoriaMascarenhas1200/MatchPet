@@ -1,0 +1,24 @@
+<div class="modal-overlay" (click)="fechar.emit()">
+  <div
+    class="modal-box"
+    [class.modal-box-sm]="tamanho === 'sm'"
+    [class.modal-box-lg]="tamanho === 'lg'"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="titulo"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-box-header">
+      <h2 class="modal-box-title">{{ titulo }}</h2>
+      <button #botaoFechar type="button" class="modal-close-btn" (click)="fechar.emit()" aria-label="Fechar">&times;</button>
+    </div>
+
+    <div class="modal-box-body">
+      <ng-content />
+    </div>
+
+    <div class="modal-box-footer" [class.centralizado]="centralizarRodape">
+      <ng-content select="[rodape]" />
+    </div>
+  </div>
+</div>

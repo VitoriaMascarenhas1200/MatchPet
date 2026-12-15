@@ -1,0 +1,96 @@
+.detalhe-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.detalhe-img {
+  width: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+  max-height: 280px;
+}
+
+.detalhe-info p {
+  margin: 0 0 0.5rem;
+  color: var(--text-dark);
+}
+
+.detalhe-info p.titulo-temperamento {
+  margin-bottom: 0.5rem;
+}
+
+.lista-temperamento {
+  margin-bottom: 1rem;
+}
+
+.badge-info {
+  display: inline-block;
+  background-color: #f4e9df;
+  color: #8a5a3c;
+  font-size: 0.8rem;
+  padding: 4px 12px;
+  border-radius: 12px;
+  margin-right: 6px;
+  margin-bottom: 6px;
+}
+
+.badge-info.badge-ok {
+  background-color: var(--seagreen-light);
+  color: var(--seagreen-dark);
+}
+
+.badge-temperamento {
+  display: inline-block;
+  background-color: var(--seagreen-light);
+  color: var(--seagreen-dark);
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-right: 6px;
+  margin-bottom: 6px;
+}
+
+.match-sucesso {
+  background-color: var(--seagreen-light);
+  border: 1px solid var(--seagreen-dark);
+  color: var(--seagreen-dark);
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  margin-top: 1rem;
+}
+
+.match-sucesso a {
+  color: var(--seagreen-dark);
+  font-weight: 700;
+}
+
+.rodape-acoes {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .detalhe-grid {
+    grid-template-columns: 240px 1fr;
+    align-items: start;
+  }
+
+  .detalhe-img {
+    max-height: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .rodape-acoes {
+    flex-direction: column;
+  }
+
+  .rodape-acoes .btn {
+    width: 100%;
+  }
+}

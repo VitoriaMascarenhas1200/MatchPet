@@ -1,33 +1,34 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router, RouterModule} from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { PetService } from '../../services/pets';
-import { User } from '../../../../models/user.model';
-import { Pet } from '../../../../models/pet.model';
-
-declare const bootstrap: any;
+import { Pet } from '../../models/pet.model';
+import { IdadePetPipe } from '../../pipes/idade-pet.pipe';
+import { NavbarComponent } from '../../components/navbar/navbar';
+import { ModalComponent } from '../../components/modal/modal';
+import { PetDetalheComponent } from '../../components/pet-detalhe/pet-detalhe';
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.html',
   styleUrls: ['./home.css'],
-  standalone: true, // Garanta que esta linha existe se for standalone
-  imports: [CommonModule, RouterModule] // ISSO diz para o HTML o que é *ngIf, *ngFor e routerLink
+  imports: [NavbarComponent, ModalComponent, PetDetalheComponent, IdadePetPipe]
 })
 export class HomeComponent implements OnInit, OnDestroy {
 
-  usuario: User | null = null;
   petsRecentes: Pet[] = [];
-  userMenuAberto = false;
 
-  slideAtivo = 1; 
-  carrosselTimer: any;
+  // Imagens do carrossel (coloque os arquivos em public/img/carrossel/).
+  readonly slides = [
+    '/img/carrossel/slide-1.jpg',
+    '/img/carrossel/slide-2.jpg',
+    '/img/carrossel/slide-3.jpg'
+  ];
+  slideAtivo = 0;
+  private carrosselTimer?: ReturnType<typeof setInterval>;
 
   petSelecionado: Pet | null = null;
-  mostrarModalDetalhe = false;
   mostrarModalLoginNecessario = false;
-
 
   constructor(
     private authService: AuthService,
@@ -35,9 +36,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     private router: Router
   ) {}
 
-  
   ngOnInit(): void {
-    this.usuario = this.authService.getUsuario();
     this.petService.getPetsRecentes().subscribe(pets => {
       this.petsRecentes = pets;
     });
@@ -45,49 +44,62 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Limpa o timer se o usuário sair da página Home
+    this.pausarCarrossel();
+  }
+
+  // ---------- Carrossel ----------
+
+  iniciarCarrossel(): void {
+    this.pausarCarrossel();
+
+    // Respeita quem pediu menos animação no sistema operacional.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    this.carrosselTimer = setInterval(() => this.proximo(), 5000);
+  }
+
+  pausarCarrossel(): void {
     if (this.carrosselTimer) {
       clearInterval(this.carrosselTimer);
+      this.carrosselTimer = undefined;
     }
   }
 
-  iniciarCarrossel(): void {
-    this.carrosselTimer = setInterval(() => {
-      // Vai de 1 a 3, e depois volta para o 1
-      this.slideAtivo = this.slideAtivo === 3 ? 1 : this.slideAtivo + 1;
-    }, 4000); // 4000ms = 4 segundos
+  proximo(): void {
+    this.slideAtivo = (this.slideAtivo + 1) % this.slides.length;
   }
 
-  // Permite mudar o slide manualmente ao clicar nos botões/setas
-  mudarSlideManualmente(numeroSlide: number): void {
-    this.slideAtivo = numeroSlide;
-    // Reinicia o timer para não pular rápido demais logo após o clique do usuário
-    clearInterval(this.carrosselTimer);
-    this.iniciarCarrossel();
+  anterior(): void {
+    this.slideAtivo = (this.slideAtivo - 1 + this.slides.length) % this.slides.length;
   }
+
+  irParaSlide(indice: number): void {
+    this.slideAtivo = indice;
+    this.iniciarCarrossel(); // reinicia a contagem após o clique
+  }
+
+  // ---------- Ações ----------
 
   darMatch(): void {
     if (this.authService.isLogado()) {
       this.router.navigate(['/match']);
     } else {
-      this.router.navigate(['/login'], { queryParams: { redirect: 'match' } });
+      this.router.navigate(['/login'], { queryParams: { redirect: '/match' } });
     }
   }
 
-  // Chamado pelo botão "Dar Match" de cada card na grade de pets.
-  // Só mostra os detalhes do pet se o usuário estiver logado;
-  // caso contrário, exibe o pop-up pedindo login/cadastro.
-  darMatchPet(pet: Pet): void {
+  // Só mostra os detalhes se estiver logado; senão pede login/cadastro.
+  verDetalhes(pet: Pet): void {
     if (this.authService.isLogado()) {
       this.petSelecionado = pet;
-      this.mostrarModalDetalhe = true;
     } else {
       this.mostrarModalLoginNecessario = true;
     }
   }
 
-  fecharModalDetalhe(): void {
-    this.mostrarModalDetalhe = false;
+  fecharDetalhe(): void {
     this.petSelecionado = null;
   }
 
@@ -97,30 +109,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   irParaLogin(): void {
     this.mostrarModalLoginNecessario = false;
-    this.router.navigate(['/login'], { queryParams: { redirect: 'match' } });
-  }
-
-  private abrirDetalhesPet(pet: Pet): void {
-    this.petSelecionado = pet;
-    const modalEl = document.getElementById('modalDetalhePetHome');
-    if (modalEl) {
-      const modal = new bootstrap.Modal(modalEl);
-      modal.show();
-    }
-  }
-
-  private abrirModalLoginNecessario(): void {
-    const modalEl = document.getElementById('modalLoginNecessario');
-    if (modalEl) {
-      const modal = new bootstrap.Modal(modalEl);
-      modal.show();
-    }
-  }
-
-  logout(): void {
-    this.authService.logout();
-    this.usuario = null;
-    this.userMenuAberto = false;
-    this.router.navigate(['/']);
+    this.router.navigate(['/login'], { queryParams: { redirect: '/match' } });
   }
 }

@@ -1,17 +1,33 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './pages/home/home';
-import { CadastroComponent } from './pages/cadastro/cadastro';
-import { LoginComponent } from './pages/login/login';
-import { MatchComponent } from './pages/match/match';
-import{StatusComponent} from './pages/status/status';
 import { authGuard } from './guard/auth-guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
-  {path: 'home', component: HomeComponent },
-  {path: 'cadastro', component: CadastroComponent},
-  {path: 'login', component: LoginComponent },
-  {path: 'match', component: MatchComponent, canActivate: [authGuard] },
-  {path: 'status', component: StatusComponent, canActivate: [authGuard] },
-  { path: '**', redirectTo: 'home' }
+  {
+    path: 'home',
+    title: 'MatchPet | Início',
+    loadComponent: () => import('./pages/home/home').then(m => m.HomeComponent)
+  },
+  {
+    path: 'cadastro',
+    title: 'MatchPet | Criar conta',
+    loadComponent: () => import('./pages/cadastro/cadastro').then(m => m.CadastroComponent)
+  },
+  {
+    path: 'login',
+    title: 'MatchPet | Entrar',
+    loadComponent: () => import('./pages/login/login').then(m => m.LoginComponent)
+  },
+  {
+    path: 'match',
+    title: 'MatchPet | Encontre seu match',
+    loadComponent: () => import('./pages/match/match').then(m => m.MatchComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'status',
+    title: 'MatchPet | Meus matches',
+    loadComponent: () => import('./pages/status/status').then(m => m.StatusComponent),
+    canActivate: [authGuard]
+  }
 ];

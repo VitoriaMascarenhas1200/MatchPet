@@ -1,44 +1,21 @@
 <div class="home-wrapper">
 
-  <header class="navbar-mp">
-    <a routerLink="/" class="brand">
-      <span class="brand-icon">🐾</span> MatchPet
-    </a>
+  <app-navbar [mostrarDarMatch]="true" />
 
-    <div class="nav-actions">
-      <button type="button" class="btn-match-header" (click)="darMatch()">
-        Dar Match 🐾
-      </button>
-
-      <div *ngIf="!usuario" class="auth-buttons">
-        <a routerLink="/login" class="btn btn-outline-mp">Entrar</a>
-        <a routerLink="/cadastro" class="btn btn-mp">Cadastre-se</a>
-      </div>
-
-      <div *ngIf="usuario" class="user-menu">
-        <button class="user-btn" (click)="userMenuAberto = !userMenuAberto">
-          👤 <span class="user-name">{{ usuario.nome }}</span>
-        </button>
-        <div class="user-dropdown" [class.open]="userMenuAberto">
-          <div class="user-dropdown-nome">Olá, {{ usuario.nome }}</div>
-          <a routerLink="/" (click)="userMenuAberto=false">Home</a>
-          <a routerLink="/status" (click)="userMenuAberto=false">Status</a>
-          <a (click)="logout()">Sair</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <section class="hero-carousel">
-
-    <input type="radio" name="hero-slide" id="hero-slide-1" class="carousel-radio" [checked]="slideAtivo === 1">
-    <input type="radio" name="hero-slide" id="hero-slide-2" class="carousel-radio" [checked]="slideAtivo === 2">
-    <input type="radio" name="hero-slide" id="hero-slide-3" class="carousel-radio" [checked]="slideAtivo === 3">
-
-    <div class="carousel-track">
-      <div class="carousel-slide slide-1" style="background-image:url('/img/carrosel1.jpg')"></div>
-      <div class="carousel-slide slide-2" style="background-image:url('/img/carossel2.jpg')"></div>
-      <div class="carousel-slide slide-3" style="background-image:url('/img/carossel\ 3.jpg')"></div>
+  <section
+    class="hero-carousel"
+    aria-label="Destaques do MatchPet"
+    (mouseenter)="pausarCarrossel()"
+    (mouseleave)="iniciarCarrossel()"
+  >
+    <div class="carousel-track" aria-hidden="true">
+      @for (slide of slides; track slide; let i = $index) {
+        <div
+          class="carousel-slide"
+          [class.ativo]="i === slideAtivo"
+          [style.background-image]="'url(' + slide + ')'"
+        ></div>
+      }
     </div>
 
     <div class="hero-overlay"></div>
@@ -46,102 +23,65 @@
     <div class="hero-content">
       <h1>Encontre seu novo melhor amigo!</h1>
       <p>Conectamos ONGs de proteção animal a pessoas prontas para dar um novo lar a pets resgatados.</p>
-      <button class="btn btn-mp btn-lg" (click)="darMatch()">Dar Match 🐾</button>
-      </div>
+      <button type="button" class="btn btn-mp btn-lg" (click)="darMatch()">Dar Match 🐾</button>
+    </div>
 
-    <div class="carousel-arrows arrows-for-1">
-      <label (click)="mudarSlideManualmente(3)" class="arrow arrow-left" aria-label="Slide anterior">&#10094;</label>
-      <label (click)="mudarSlideManualmente(2)" class="arrow arrow-right" aria-label="Próximo slide">&#10095;</label>
-    </div>
-    <div class="carousel-arrows arrows-for-2">
-      <label (click)="mudarSlideManualmente(1)" class="arrow arrow-left" aria-label="Slide anterior">&#10094;</label>
-      <label (click)="mudarSlideManualmente(3)" class="arrow arrow-right" aria-label="Próximo slide">&#10095;</label>
-    </div>
-    <div class="carousel-arrows arrows-for-3">
-      <label (click)="mudarSlideManualmente(2)" class="arrow arrow-left" aria-label="Slide anterior">&#10094;</label>
-      <label (click)="mudarSlideManualmente(1)" class="arrow arrow-right" aria-label="Próximo slide">&#10095;</label>
-    </div>
+    <button type="button" class="arrow arrow-left" (click)="anterior()" aria-label="Slide anterior">&#10094;</button>
+    <button type="button" class="arrow arrow-right" (click)="proximo()" aria-label="Próximo slide">&#10095;</button>
 
     <div class="carousel-dots">
-      <label (click)="mudarSlideManualmente(1)" class="dot" aria-label="Slide 1"></label>
-      <label (click)="mudarSlideManualmente(2)" class="dot" aria-label="Slide 2"></label>
-      <label (click)="mudarSlideManualmente(3)" class="dot" aria-label="Slide 3"></label>
-    </div>
-
-  </section>
-
-  <section class="pets-section" *ngIf="petsRecentes.length">
-    <h2 class="section-title">Resgatados recentemente</h2>
-
-    <div class="pets-grid">
-      <article class="pet-card" *ngFor="let pet of petsRecentes">
-        <img [src]="pet.foto" [alt]="pet.nome" class="pet-card-img" />
-        <div class="pet-card-body">
-          <h3>{{ pet.nome }}</h3>
-          <p class="pet-card-meta">
-            {{ pet.raca }} · {{ pet.idadeAnos === 0 ? 'Filhote' : pet.idadeAnos + ' anos' }}
-          </p>
-          <p class="pet-card-location">{{ pet.cidade }}/{{ pet.estado }}</p>
-          <span class="badge-ong">{{ pet.ong }}</span>
-          <button class="btn btn-mp pet-card-match-btn" (click)="darMatchPet(pet)">
-            Dar Match 🐾
-          </button>
-        </div>
-      </article>
+      @for (slide of slides; track slide; let i = $index) {
+        <button
+          type="button"
+          class="dot"
+          [class.ativo]="i === slideAtivo"
+          (click)="irParaSlide(i)"
+          [attr.aria-label]="'Ir para o slide ' + (i + 1)"
+        ></button>
+      }
     </div>
   </section>
 
-</div>
+  @if (petsRecentes.length) {
+    <section class="pets-section">
+      <h2 class="section-title">Resgatados recentemente</h2>
 
-<div class="modal-overlay" *ngIf="mostrarModalDetalhe" (click)="fecharModalDetalhe()">
-  <div class="modal-box modal-box-lg" *ngIf="petSelecionado as pet" (click)="$event.stopPropagation()">
-    <div class="modal-box-header">
-      <h5 class="modal-box-title">{{ pet.nome }}</h5>
-      <button type="button" class="modal-close-btn" (click)="fecharModalDetalhe()" aria-label="Fechar">&times;</button>
-    </div>
-    <div class="modal-box-body">
-      <div class="detalhe-grid">
-        <img [src]="pet.foto" [alt]="pet.nome" class="detalhe-img" />
-        <div class="detalhe-info">
-          <p><strong>Raça:</strong> {{ pet.raca }}</p>
-          <p><strong>Idade:</strong> {{ pet.idadeAnos === 0 ? 'Filhote (menos de 1 ano)' : pet.idadeAnos + ' anos' }}</p>
-          <p><strong>Porte:</strong> {{ pet.porte | titlecase }}</p>
-          <p><strong>Sexo:</strong> {{ pet.sexo === 'macho' ? 'Macho' : 'Fêmea' }}</p>
-          <p><strong>Localização:</strong> {{ pet.cidade }}/{{ pet.estado }}</p>
-          <p><strong>ONG responsável:</strong> {{ pet.ong }}</p>
-          <p>
-            <span class="badge-info" [class.badge-ok]="pet.vacinado">{{ pet.vacinado ? 'Vacinado' : 'Vacinação pendente' }}</span>
-            <span class="badge-info" [class.badge-ok]="pet.castrado">{{ pet.castrado ? 'Castrado' : 'Castração pendente' }}</span>
-          </p>
-          <p class="mb-2"><strong>Temperamento:</strong></p>
-          <div class="mb-3">
-            <span class="badge-temperamento" *ngFor="let t of pet.temperamento">{{ t }}</span>
-          </div>
-          <p>{{ pet.descricao }}</p>
-        </div>
+      <div class="pets-grid">
+        @for (pet of petsRecentes; track pet.id) {
+          <article class="pet-card">
+            <img [src]="pet.foto" [alt]="'Foto de ' + pet.nome" class="pet-card-img" loading="lazy" />
+            <div class="pet-card-body">
+              <h3>{{ pet.nome }}</h3>
+              <p class="pet-card-meta">{{ pet.raca }} · {{ pet.idadeAnos | idadePet }}</p>
+              <p class="pet-card-location">{{ pet.cidade }}/{{ pet.estado }}</p>
+              <span class="badge-ong">{{ pet.ong }}</span>
+              <button type="button" class="btn btn-mp pet-card-btn" (click)="verDetalhes(pet)">
+                Ver detalhes
+              </button>
+            </div>
+          </article>
+        }
       </div>
-    </div>
-    <div class="modal-box-footer">
-      <a routerLink="/match" class="btn btn-mp" (click)="fecharModalDetalhe()">Ir para busca de Match</a>
-      <button type="button" class="btn btn-outline-mp" (click)="fecharModalDetalhe()">Fechar</button>
-    </div>
-  </div>
+    </section>
+  }
+
 </div>
 
-<div class="modal-overlay" *ngIf="mostrarModalLoginNecessario" (click)="fecharModalLoginNecessario()">
-  <div class="modal-box modal-box-sm login-necessario-content" (click)="$event.stopPropagation()">
-    <div class="modal-box-header">
-      <h5 class="modal-box-title">🐾 Ops, quase lá!</h5>
-      <button type="button" class="modal-close-btn" (click)="fecharModalLoginNecessario()" aria-label="Fechar">&times;</button>
-    </div>
-    <div class="modal-box-body text-center">
-      <p>Para dar match e ver os detalhes deste pet, você precisa ter uma conta.</p>
+@if (petSelecionado; as pet) {
+  <app-pet-detalhe [pet]="pet" acao="ir-para-match" (fechar)="fecharDetalhe()" />
+}
+
+@if (mostrarModalLoginNecessario) {
+  <app-modal
+    titulo="🐾 Ops, quase lá!"
+    tamanho="sm"
+    [centralizarRodape]="true"
+    (fechar)="fecharModalLoginNecessario()"
+  >
+    <div class="text-center">
+      <p>Para ver os detalhes deste pet e dar match, você precisa ter uma conta.</p>
       <p class="text-muted">Crie uma conta gratuita ou entre com a que você já tem para continuar.</p>
     </div>
-    <div class="modal-box-footer justify-center">
-      <button type="button" class="btn btn-mp" (click)="irParaLogin()">
-        Entrar ou Cadastre-se
-      </button>
-    </div>
-  </div>
-</div>
+    <button rodape type="button" class="btn btn-mp" (click)="irParaLogin()">Entrar ou Cadastre-se</button>
+  </app-modal>
+}

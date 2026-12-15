@@ -3,39 +3,69 @@
 
     <div class="cadastro-header">
       <a routerLink="/" class="brand-link">
-        <span class="brand-icon">🐾</span> MatchPet
+        <span class="brand-icon" aria-hidden="true">🐾</span> MatchPet
       </a>
     </div>
 
-    <h4 class="titulo">Criar minha conta</h4>
+    <h1 class="titulo">Criar minha conta</h1>
 
-    <form [formGroup]="cadastroForm" (ngSubmit)="onSubmit()">
+    <form [formGroup]="cadastroForm" (ngSubmit)="onSubmit()" (input)="errorMsg = ''" novalidate>
 
       <div class="campo">
         <label class="form-label" for="nome">Nome completo</label>
-        <input id="nome" type="text" class="form-control" placeholder="Seu nome" formControlName="nome" />
+        <input
+          id="nome"
+          type="text"
+          class="form-control"
+          [class.invalido]="campoInvalido('nome')"
+          placeholder="Seu nome"
+          autocomplete="name"
+          formControlName="nome"
+        />
+        @if (campoInvalido('nome')) {
+          <small class="erro-campo">Informe seu nome (mínimo de 2 letras).</small>
+        }
       </div>
 
       <div class="campo">
         <label class="form-label" for="email">E-mail</label>
-        <input id="email" type="email" class="form-control" placeholder="seuemail@exemplo.com" formControlName="email" />
+        <input
+          id="email"
+          type="email"
+          class="form-control"
+          [class.invalido]="campoInvalido('email')"
+          placeholder="seuemail@exemplo.com"
+          autocomplete="email"
+          formControlName="email"
+        />
+        @if (campoInvalido('email')) {
+          <small class="erro-campo">Informe um e-mail válido.</small>
+        }
       </div>
 
       <div class="campo">
         <label class="form-label" for="senha">Senha</label>
-        <div class="input-group">
+        <div class="input-group" [class.invalido]="campoInvalido('senha')">
           <input
             id="senha"
             [type]="showPassword ? 'text' : 'password'"
             class="form-control"
-            placeholder="Crie uma senha (mín. 6 caracteres)"
+            placeholder="Crie uma senha (mín. 8 caracteres)"
+            autocomplete="new-password"
             formControlName="senha"
           />
-          <span class="input-group-text" (click)="togglePassword()">
-            <i *ngIf="!showPassword" class="bi bi-eye-slash"></i>
-            <i *ngIf="showPassword" class="bi bi-eye"></i>
-          </span>
+          <button
+            type="button"
+            class="input-group-text"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+          >
+            <i class="bi" [class.bi-eye]="showPassword" [class.bi-eye-slash]="!showPassword" aria-hidden="true"></i>
+          </button>
         </div>
+        @if (campoInvalido('senha')) {
+          <small class="erro-campo">A senha precisa ter no mínimo 8 caracteres.</small>
+        }
       </div>
 
       <div class="campo">
@@ -44,16 +74,23 @@
           id="confirmarSenha"
           [type]="showPassword ? 'text' : 'password'"
           class="form-control"
+          [class.invalido]="confirmarComErro"
           placeholder="Confirme sua senha"
+          autocomplete="new-password"
           formControlName="confirmarSenha"
         />
+        @if (confirmarComErro) {
+          <small class="erro-campo">
+            {{ cadastroForm.hasError('senhasDiferentes') ? 'As senhas não conferem.' : 'Confirme sua senha.' }}
+          </small>
+        }
       </div>
 
       <div class="form-check">
         <input class="form-check-input" type="checkbox" id="aceitouTermos" formControlName="aceitouTermos" />
         <label class="form-check-label" for="aceitouTermos">
           Li e aceito os
-          <a href="#" (click)="$event.preventDefault(); abrirTermos()">Termos de Uso</a>
+          <a href="#" (click)="$event.preventDefault(); mostrarTermos = true">Termos de Uso</a>
         </label>
       </div>
 
@@ -61,16 +98,20 @@
         <input class="form-check-input" type="checkbox" id="aceitouLGPD" formControlName="aceitouLGPD" />
         <label class="form-check-label" for="aceitouLGPD">
           Autorizo o tratamento dos meus dados pessoais conforme a
-          <a href="#" (click)="$event.preventDefault(); abrirLGPD()">Política de Privacidade (LGPD)</a>
+          <a href="#" (click)="$event.preventDefault(); mostrarLGPD = true">Política de Privacidade (LGPD)</a>
         </label>
       </div>
 
-      <div *ngIf="errorMsg" class="alert-danger">
-        {{ errorMsg }}
-      </div>
+      @if (aceiteComErro) {
+        <small class="erro-campo">É necessário aceitar os Termos de Uso e a Política de Privacidade.</small>
+      }
 
-      <button type="submit" class="btn btn-mp" [disabled]="cadastroForm.invalid">
-        Criar conta
+      @if (errorMsg) {
+        <div class="alert-danger" role="alert">{{ errorMsg }}</div>
+      }
+
+      <button type="submit" class="btn btn-mp btn-block btn-enviar" [disabled]="enviando">
+        {{ enviando ? 'Criando conta...' : 'Criar conta' }}
       </button>
 
       <p class="login-link">
@@ -80,38 +121,22 @@
   </div>
 </div>
 
-<div class="modal-overlay" *ngIf="mostrarTermos" (click)="fecharTermos()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
-    <div class="modal-box-header">
-      <h5 class="modal-box-title">Termos de Uso do MatchPet</h5>
-      <button type="button" class="modal-close-btn" (click)="fecharTermos()" aria-label="Fechar">&times;</button>
-    </div>
-    <div class="modal-box-body">
-      <p>Ao utilizar o MatchPet, você concorda que a plataforma atua como uma vitrine de conexão entre ONGs de proteção animal e possíveis adotantes, não sendo responsável pela guarda, saúde ou histórico dos animais anunciados, que é de responsabilidade de cada ONG cadastrada.</p>
-      <p>O usuário se compromete a fornecer informações verdadeiras no cadastro e a utilizar a função de "match" com a intenção genuína de avaliar uma adoção responsável.</p>
-      <p>É proibido utilizar a plataforma para fins comerciais, revenda de animais ou qualquer prática que viole a legislação de proteção animal vigente.</p>
-      <p>O MatchPet reserva-se o direito de suspender contas que descumpram estes termos ou que apresentem comportamento abusivo em relação às ONGs parceiras.</p>
-    </div>
-    <div class="modal-box-footer">
-      <button type="button" class="btn btn-mp" (click)="fecharTermos()">Entendi</button>
-    </div>
-  </div>
-</div>
+@if (mostrarTermos) {
+  <app-modal titulo="Termos de Uso do MatchPet" (fechar)="mostrarTermos = false">
+    <p>Ao utilizar o MatchPet, você concorda que a plataforma atua como uma vitrine de conexão entre ONGs de proteção animal e possíveis adotantes, não sendo responsável pela guarda, saúde ou histórico dos animais anunciados, que é de responsabilidade de cada ONG cadastrada.</p>
+    <p>O usuário se compromete a fornecer informações verdadeiras no cadastro e a utilizar a função de "match" com a intenção genuína de avaliar uma adoção responsável.</p>
+    <p>É proibido utilizar a plataforma para fins comerciais, revenda de animais ou qualquer prática que viole a legislação de proteção animal vigente.</p>
+    <p>O MatchPet reserva-se o direito de suspender contas que descumpram estes termos ou que apresentem comportamento abusivo em relação às ONGs parceiras.</p>
+    <button rodape type="button" class="btn btn-mp" (click)="mostrarTermos = false">Entendi</button>
+  </app-modal>
+}
 
-<div class="modal-overlay" *ngIf="mostrarLGPD" (click)="fecharLGPD()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
-    <div class="modal-box-header">
-      <h5 class="modal-box-title">Política de Privacidade (LGPD)</h5>
-      <button type="button" class="modal-close-btn" (click)="fecharLGPD()" aria-label="Fechar">&times;</button>
-    </div>
-    <div class="modal-box-body">
-      <p>Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), o MatchPet coleta apenas os dados necessários para viabilizar o processo de match e contato com as ONGs: nome, e-mail e senha de acesso.</p>
-      <p>Seus dados não são vendidos ou compartilhados com terceiros para fins de publicidade. O acesso é restrito às ONGs envolvidas em um match confirmado, exclusivamente para viabilizar a adoção.</p>
-      <p>Você pode solicitar a qualquer momento a correção, portabilidade ou exclusão dos seus dados, entrando em contato pelos canais oficiais da plataforma.</p>
-      <p>Os dados são armazenados de forma segura e utilizados apenas durante o período em que sua conta estiver ativa.</p>
-    </div>
-    <div class="modal-box-footer">
-      <button type="button" class="btn btn-mp" (click)="fecharLGPD()">Entendi</button>
-    </div>
-  </div>
-</div>
+@if (mostrarLGPD) {
+  <app-modal titulo="Política de Privacidade (LGPD)" (fechar)="mostrarLGPD = false">
+    <p>Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), o MatchPet coleta apenas os dados necessários para viabilizar o processo de match e contato com as ONGs: nome, e-mail e senha de acesso.</p>
+    <p>Seus dados não são vendidos ou compartilhados com terceiros para fins de publicidade. O acesso é restrito às ONGs envolvidas em um match confirmado, exclusivamente para viabilizar a adoção.</p>
+    <p>Você pode solicitar a qualquer momento a correção, portabilidade ou exclusão dos seus dados, entrando em contato pelos canais oficiais da plataforma.</p>
+    <p>Os dados são armazenados de forma segura e utilizados apenas durante o período em que sua conta estiver ativa.</p>
+    <button rodape type="button" class="btn btn-mp" (click)="mostrarLGPD = false">Entendi</button>
+  </app-modal>
+}

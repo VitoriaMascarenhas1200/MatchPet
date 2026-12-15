@@ -1,0 +1,44 @@
+<header class="navbar-mp">
+  <a routerLink="/" class="brand">
+    <span class="brand-icon" aria-hidden="true">🐾</span> MatchPet
+  </a>
+
+  @if (!somenteLogo) {
+    <div class="nav-actions">
+      @if (mostrarDarMatch) {
+        <button type="button" class="btn btn-mp btn-sm" (click)="darMatch()">Dar Match 🐾</button>
+      }
+
+      @if (usuario) {
+        <div class="user-menu">
+          <button
+            type="button"
+            class="user-btn"
+            (click)="alternarMenu()"
+            [attr.aria-expanded]="menuAberto"
+            aria-haspopup="true"
+            aria-label="Menu do usuário"
+          >
+            <span aria-hidden="true">👤</span>
+            <span class="user-name">{{ usuario.nome }}</span>
+          </button>
+
+          @if (menuAberto) {
+            <div class="user-dropdown">
+              <div class="user-dropdown-nome">Olá, {{ usuario.nome }}</div>
+              <a routerLink="/" (click)="fecharMenu()">Home</a>
+              <a routerLink="/match" (click)="fecharMenu()">Match</a>
+              <a routerLink="/status" (click)="fecharMenu()">Status</a>
+              <button type="button" (click)="logout()">Sair</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="auth-buttons">
+          <a routerLink="/login" class="btn btn-outline-mp btn-sm">Entrar</a>
+          <a routerLink="/cadastro" class="btn btn-mp btn-sm">Cadastre-se</a>
+        </div>
+      }
+    </div>
+  }
+</header>

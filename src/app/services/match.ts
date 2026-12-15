@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MatchRegistro, StatusMatch } from '../../../models/match';
+import { MatchRegistro, StatusMatch } from '../models/match.model';
 
 @Injectable({
   providedIn: 'root'

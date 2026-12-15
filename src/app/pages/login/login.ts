@@ -1,43 +1,52 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
+import { NavbarComponent } from '../../components/navbar/navbar';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.html',
   styleUrls: ['./login.css'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    RouterModule
-  ]
+  imports: [ReactiveFormsModule, RouterLink, NavbarComponent]
 })
 export class LoginComponent implements OnInit {
 
   loginForm!: FormGroup;
   errorMsg = '';
   showPassword = false;
+  enviando = false;
+  tentouEnviar = false;
+
+  // Só aceitamos voltar para estas páginas (evita redirecionamentos estranhos).
+  private readonly destinosPermitidos = ['/match', '/status'];
+  private destino = '/match';
 
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
-    // Se já estiver logado, vai direto para o match (com os pets já carregados).
+    // Lê para onde a pessoa queria ir antes de ser mandada para o login.
+    const redirect = this.route.snapshot.queryParamMap.get('redirect');
+    if (redirect) {
+      const caminho = redirect.startsWith('/') ? redirect : `/${redirect}`;
+      if (this.destinosPermitidos.includes(caminho)) {
+        this.destino = caminho;
+      }
+    }
+
+    // Se já estiver logado, vai direto para o destino.
     if (this.authService.isLogado()) {
-      this.router.navigate(['/match']);
+      this.router.navigateByUrl(this.destino);
     }
 
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      senha: ['', [Validators.required, Validators.minLength(6)]]
+      senha: ['', [Validators.required]]
     });
   }
 
@@ -45,21 +54,30 @@ export class LoginComponent implements OnInit {
     this.showPassword = !this.showPassword;
   }
 
+  campoInvalido(nome: string): boolean {
+    const campo = this.loginForm.get(nome);
+    return !!campo && campo.invalid && (campo.touched || campo.dirty || this.tentouEnviar);
+  }
+
   onSubmit(): void {
+    this.tentouEnviar = true;
+
     if (this.loginForm.invalid) {
-      this.errorMsg = 'Preencha todos os campos corretamente.';
+      this.loginForm.markAllAsTouched();
       return;
     }
 
     const dados = this.loginForm.value as { email: string; senha: string };
+    this.enviando = true;
+    this.errorMsg = '';
 
     this.authService.login(dados.email, dados.senha).subscribe({
       next: (user) => {
         this.authService.salvarUsuario(user);
-        // Após o login, o usuário vai direto para o match, já com pets exibidos.
-        this.router.navigate(['/match']);
+        this.router.navigateByUrl(this.destino);
       },
       error: (err) => {
+        this.enviando = false;
         this.errorMsg = err.error?.message || 'Erro ao realizar login.';
       }
     });

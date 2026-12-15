@@ -1,2 +1,182 @@
-/* You can add global styles to this file, and also import other style files */
 @import 'bootstrap-icons/font/bootstrap-icons.css';
+
+/* =====================================================
+   VARIÁVEIS
+   ===================================================== */
+:root {
+  --seagreen: #2E8B57;
+  --seagreen-dark: #23703F;
+  --seagreen-darker: #1B5A32;
+  --seagreen-light: #E7F5EE;
+  --text-dark: #2B3B34;
+  --text-muted: #5C6B65;
+  --borda: #d7e3dd;
+  --fundo: #FBFDFC;
+}
+
+/* =====================================================
+   BASE
+   ===================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--text-dark);
+  background-color: var(--fundo);
+}
+
+input,
+select,
+button {
+  font-family: inherit;
+}
+
+/* Contorno visível ao navegar pelo teclado */
+:focus-visible {
+  outline: 3px solid var(--seagreen);
+  outline-offset: 2px;
+}
+
+/* Respeita quem pediu menos animação no sistema */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================================
+   BOTÕES
+   ===================================================== */
+.btn {
+  display: inline-block;
+  padding: 0.65rem 1.4rem;
+  border: none;
+  border-radius: 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-mp {
+  background-color: var(--seagreen-dark);
+  color: #ffffff;
+}
+
+.btn-mp:hover {
+  background-color: var(--seagreen-darker);
+  color: #ffffff;
+}
+
+.btn-mp:disabled {
+  background-color: #a9d3bd;
+  cursor: not-allowed;
+}
+
+.btn-outline-mp {
+  background: transparent;
+  color: var(--seagreen-dark);
+  border: 2px solid var(--seagreen-dark);
+  padding: 0.5rem 1.2rem;
+}
+
+.btn-outline-mp:hover {
+  background-color: var(--seagreen-light);
+}
+
+.btn-sm {
+  padding: 0.45rem 1.1rem;
+  font-size: 0.9rem;
+}
+
+.btn-outline-mp.btn-sm {
+  padding: 0.35rem 1rem;
+}
+
+.btn-lg {
+  padding: 0.8rem 1.8rem;
+  font-size: 1.05rem;
+}
+
+.btn-block {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .btn-sm {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+  }
+
+  .btn-outline-mp.btn-sm {
+    padding: 0.3rem 0.8rem;
+  }
+}
+
+/* =====================================================
+   MENSAGENS (usadas em várias telas)
+   ===================================================== */
+.alert-danger {
+  background-color: #fdecea;
+  color: #b3261e;
+  border: 1px solid #f5c6c3;
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.alerta-vazio {
+  background-color: #fff8ea;
+  border: 1px solid #f2dfa8;
+  color: #7a5c10;
+  padding: 0.9rem 1.25rem;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.alerta-vazio a {
+  color: var(--seagreen-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.alerta-vazio a:hover {
+  text-decoration: underline;
+}
+
+.status-msg {
+  text-align: center;
+  color: var(--text-muted);
+  margin: 2rem 0;
+}
+
+/* =====================================================
+   TEXTO DO MODAL (os <p> vêm de fora do componente do modal)
+   ===================================================== */
+.modal-box-body p {
+  margin: 0 0 0.85rem;
+}
+
+.modal-box-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* =====================================================
+   UTILITÁRIOS
+   ===================================================== */
+.text-center { text-align: center; }
+.text-muted { color: var(--text-muted); }

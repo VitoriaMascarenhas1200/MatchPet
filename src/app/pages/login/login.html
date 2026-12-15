@@ -1,58 +1,70 @@
 <div class="login-page">
 
-  <header class="navbar-mp">
-    <a routerLink="/" class="brand">
-      <span class="brand-icon">🐾</span> MatchPet
-    </a>
-  </header>
+  <app-navbar [somenteLogo]="true" />
 
   <div class="login-container">
     <div class="login-left">
-      <h1 class="frase-impacto">Um match pode mudar duas vidas.</h1>
-      <img src="/img/login.jpg" alt="Pet esperando adoção" class="pet-image" />
+      <img src="/img/login.jpg" alt="Cachorro esperando por uma família" class="pet-image" />
       <div class="login-left-overlay"></div>
+      <p class="frase-impacto">Um match pode mudar duas vidas.</p>
     </div>
 
     <div class="login-right">
       <div class="login-card">
 
-        <h4 class="text-center boas-vindas mb-4">Entrar na sua conta</h4>
+        <h1 class="boas-vindas text-center">Entrar na sua conta</h1>
 
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" (input)="errorMsg = ''" novalidate>
 
-          <div class="mb-3 input-group">
-            <i class="bi bi-envelope"></i>
-            <input
-              type="email"
-              class="form-control"
-              placeholder="Seu e-mail"
-              formControlName="email"
-            />
+          <div class="campo">
+            <div class="input-group" [class.invalido]="campoInvalido('email')">
+              <i class="bi bi-envelope" aria-hidden="true"></i>
+              <input
+                type="email"
+                class="form-control"
+                placeholder="Seu e-mail"
+                aria-label="E-mail"
+                autocomplete="email"
+                formControlName="email"
+              />
+            </div>
+            @if (campoInvalido('email')) {
+              <small class="erro-campo">Informe um e-mail válido.</small>
+            }
           </div>
 
-          <div class="mb-3 input-group">
-            <i class="bi bi-lock"></i>
-            <input
-              [type]="showPassword ? 'text' : 'password'"
-              class="form-control"
-              placeholder="Sua senha"
-              formControlName="senha"
-            />
-            <span class="input-group-text info-icon" (click)="togglePassword()">
-              <i *ngIf="!showPassword" class="bi bi-eye-slash"></i>
-              <i *ngIf="showPassword" class="bi bi-eye"></i>
-            </span>
+          <div class="campo">
+            <div class="input-group" [class.invalido]="campoInvalido('senha')">
+              <i class="bi bi-lock" aria-hidden="true"></i>
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                class="form-control"
+                placeholder="Sua senha"
+                aria-label="Senha"
+                autocomplete="current-password"
+                formControlName="senha"
+              />
+              <button
+                type="button"
+                class="info-icon"
+                (click)="togglePassword()"
+                [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+              >
+                <i class="bi" [class.bi-eye]="showPassword" [class.bi-eye-slash]="!showPassword" aria-hidden="true"></i>
+              </button>
+            </div>
+            @if (campoInvalido('senha')) {
+              <small class="erro-campo">Informe sua senha.</small>
+            }
           </div>
 
-          <div *ngIf="errorMsg" class="alert alert-danger mb-3">
-            {{ errorMsg }}
-          </div>
+          @if (errorMsg) {
+            <div class="alert-danger" role="alert">{{ errorMsg }}</div>
+          }
 
-          <div class="mb-3">
-            <button type="submit" class="btn btn-mp" [disabled]="loginForm.invalid">
-              Entrar
-            </button>
-          </div>
+          <button type="submit" class="btn btn-mp btn-block" [disabled]="enviando">
+            {{ enviando ? 'Entrando...' : 'Entrar' }}
+          </button>
 
           <p class="text-center cadastro-link">
             Ainda não tem conta? <a routerLink="/cadastro">Cadastre-se</a>

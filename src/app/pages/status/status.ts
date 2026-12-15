@@ -1,12 +1,15 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { PetService } from '../../services/pets';
 import { MatchService } from '../../services/match';
-import { Pet } from '../../../../models/pet.model';
-import { User } from '../../../../models/user.model';
-import { StatusMatch } from '../../../../models/match';
+import { OngService } from '../../services/ongs';
+import { Pet } from '../../models/pet.model';
+import { User } from '../../models/user.model';
+import { StatusMatch } from '../../models/match.model';
+import { NavbarComponent } from '../../components/navbar/navbar';
 
 interface MatchComPet {
   pet: Pet;
@@ -14,36 +17,23 @@ interface MatchComPet {
   dataMatch: string;
 }
 
-// Números de WhatsApp de exemplo para cada ONG parceira.
-// Substitua pelos números reais de contato de cada ONG.
-const TELEFONES_ONG: Record<string, string> = {
-  'ONG Patinhas do Bem': '5571991234001',
-  'Instituto Focinhos Felizes': '5571991234002',
-  'Abrigo Amigo Fiel': '5571991234003'
-};
-
 @Component({
   selector: 'app-status',
   templateUrl: './status.html',
   styleUrls: ['./status.css'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule
-  ]
+  imports: [DatePipe, RouterLink, NavbarComponent]
 })
 export class StatusComponent implements OnInit {
 
   usuario: User | null = null;
   matches: MatchComPet[] = [];
   carregando = true;
-  userMenuAberto = false;
 
   constructor(
     private authService: AuthService,
     private petService: PetService,
     private matchService: MatchService,
-    private router: Router
+    private ongService: OngService
   ) {}
 
   ngOnInit(): void {
@@ -61,18 +51,21 @@ export class StatusComponent implements OnInit {
       return;
     }
 
-    let restantes = registros.length;
-    registros.forEach(registro => {
-      this.petService.getPetPorId(registro.petId).subscribe(pet => {
+    // Busca todos os pets de uma vez e só mostra a lista quando todos chegarem.
+    forkJoin(registros.map(r => this.petService.getPetPorId(r.petId))).subscribe(pets => {
+      const lista: MatchComPet[] = [];
+
+      registros.forEach((registro, i) => {
+        const pet = pets[i];
         if (pet) {
-          this.matches.push({ pet, status: registro.status, dataMatch: registro.dataMatch });
-        }
-        restantes--;
-        if (restantes === 0) {
-          this.matches.sort((a, b) => new Date(b.dataMatch).getTime() - new Date(a.dataMatch).getTime());
-          this.carregando = false;
+          lista.push({ pet, status: registro.status, dataMatch: registro.dataMatch });
         }
       });
+
+      this.matches = lista.sort(
+        (a, b) => new Date(b.dataMatch).getTime() - new Date(a.dataMatch).getTime()
+      );
+      this.carregando = false;
     });
   }
 
@@ -85,15 +78,13 @@ export class StatusComponent implements OnInit {
     return labels[status];
   }
 
-  linkWhatsapp(match: MatchComPet): string {
-    const numero = TELEFONES_ONG[match.pet.ong] || '5571999999999';
-    const mensagem = `Olá, ${match.pet.ong}! Tenho interesse em adotar o(a) ${match.pet.nome}, com quem dei match no MatchPet. Podemos conversar sobre os próximos passos?`;
-    return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
-  }
-
-  logout(): void {
-    this.authService.logout();
-    this.userMenuAberto = false;
-    this.router.navigate(['/']);
+  // Devolve o link do WhatsApp da ONG, ou null se a ONG não tiver número cadastrado.
+  linkWhatsapp(match: MatchComPet): string | null {
+    const ong = this.ongService.getPorNome(match.pet.ong);
+    if (!ong) {
+      return null;
+    }
+    const mensagem = `Olá, ${ong.nome}! Tenho interesse em adotar o(a) ${match.pet.nome}, com quem dei match no MatchPet. Podemos conversar sobre os próximos passos?`;
+    return `https://wa.me/${ong.whatsapp}?text=${encodeURIComponent(mensagem)}`;
   }
 }

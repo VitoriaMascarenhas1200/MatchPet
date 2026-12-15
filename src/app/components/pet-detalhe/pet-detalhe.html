@@ -1,0 +1,50 @@
+<app-modal [titulo]="pet.nome" tamanho="lg" (fechar)="fechar.emit()">
+
+  <div class="detalhe-grid">
+    <img [src]="pet.foto" [alt]="'Foto de ' + pet.nome" class="detalhe-img" />
+
+    <div class="detalhe-info">
+      <p><strong>Raça:</strong> {{ pet.raca }}</p>
+      <p><strong>Idade:</strong> {{ pet.idadeAnos | idadePet: 'longo' }}</p>
+      <p><strong>Porte:</strong> {{ pet.porte | titlecase }}</p>
+      <p><strong>Sexo:</strong> {{ pet.sexo === 'macho' ? 'Macho' : 'Fêmea' }}</p>
+      <p><strong>Localização:</strong> {{ pet.cidade }}/{{ pet.estado }}</p>
+      <p><strong>ONG responsável:</strong> {{ pet.ong }}</p>
+
+      @if (mostrarSaude) {
+        <p>
+          <span class="badge-info" [class.badge-ok]="pet.vacinado">{{ pet.vacinado ? 'Vacinado' : 'Vacinação pendente' }}</span>
+          <span class="badge-info" [class.badge-ok]="pet.castrado">{{ pet.castrado ? 'Castrado' : 'Castração pendente' }}</span>
+        </p>
+      }
+
+      <p class="titulo-temperamento"><strong>Temperamento:</strong></p>
+      <div class="lista-temperamento">
+        @for (t of pet.temperamento; track t) {
+          <span class="badge-temperamento">{{ t }}</span>
+        }
+      </div>
+
+      <p>{{ pet.descricao }}</p>
+    </div>
+  </div>
+
+  @if (matchConfirmado) {
+    <div class="match-sucesso">
+      🎉 Vocês deram match! A <strong>{{ pet.ong }}</strong> já pode ser contatada pelo WhatsApp.
+      Veja o botão em <a routerLink="/status" (click)="fechar.emit()">Meus matches</a>
+      para dar continuidade ao processo de adoção.
+    </div>
+  }
+
+  <div rodape class="rodape-acoes">
+    @if (acao === 'confirmar-match' && !matchConfirmado) {
+      <button type="button" class="btn btn-mp" (click)="confirmar.emit()">Confirmar Match 🐾</button>
+    }
+    @if (acao === 'ir-para-match') {
+      <a routerLink="/match" class="btn btn-mp" (click)="fechar.emit()">Ir para o Match</a>
+    }
+    <button type="button" class="btn btn-outline-mp" (click)="fechar.emit()">Fechar</button>
+  </div>
+
+</app-modal>

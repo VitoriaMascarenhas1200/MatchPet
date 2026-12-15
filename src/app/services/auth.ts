@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
-import { User } from '../../../models/user.model';
+import { User } from '../models/user.model';
 
 @Injectable({
   providedIn: 'root'
@@ -25,20 +25,21 @@ export class AuthService {
 
   cadastrar(novoUsuario: { nome: string; email: string; senha: string; aceitouTermos: boolean; aceitouLGPD: boolean; }): Observable<User> {
     const usuarios = this.getUsuarios();
+    const email = novoUsuario.email.trim().toLowerCase();
 
     if (!novoUsuario.aceitouTermos || !novoUsuario.aceitouLGPD) {
       return throwError(() => ({ error: { message: 'É necessário aceitar os Termos de Uso e a Política de Privacidade (LGPD).' } }));
     }
 
-    const jaExiste = usuarios.some(u => u.email.toLowerCase() === novoUsuario.email.toLowerCase());
+    const jaExiste = usuarios.some(u => u.email.toLowerCase() === email);
     if (jaExiste) {
       return throwError(() => ({ error: { message: 'Já existe uma conta cadastrada com este e-mail.' } }));
     }
 
     const usuario: User = {
       id: Date.now(),
-      nome: novoUsuario.nome,
-      email: novoUsuario.email,
+      nome: novoUsuario.nome.trim(),
+      email,
       senha: novoUsuario.senha,
       aceitouTermos: novoUsuario.aceitouTermos,
       aceitouLGPD: novoUsuario.aceitouLGPD,
@@ -53,7 +54,8 @@ export class AuthService {
 
   login(email: string, senha: string): Observable<User> {
     const usuarios = this.getUsuarios();
-    const usuario = usuarios.find(u => u.email.toLowerCase() === email.toLowerCase() && u.senha === senha);
+    const emailNormalizado = email.trim().toLowerCase();
+    const usuario = usuarios.find(u => u.email.toLowerCase() === emailNormalizado && u.senha === senha);
 
     if (!usuario) {
       return throwError(() => ({ error: { message: 'E-mail ou senha inválidos.' } }));

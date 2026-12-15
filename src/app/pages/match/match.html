@@ -1,33 +1,17 @@
 <div class="match-wrapper">
 
-  <header class="navbar-mp">
-    <a routerLink="/" class="brand">
-      <span class="brand-icon">🐾</span> MatchPet
-    </a>
-
-    <div class="user-menu">
-      <button class="user-btn" (click)="userMenuAberto = !userMenuAberto" aria-label="Menu do usuário">
-        👤
-      </button>
-      <div class="user-dropdown" [class.open]="userMenuAberto">
-        <div class="user-dropdown-nome">Olá, {{ usuario?.nome }}</div>
-        <a routerLink="/" (click)="userMenuAberto=false">Home</a>
-        <a routerLink="/status" (click)="userMenuAberto=false">Status</a>
-        <a (click)="logout()">Sair</a>
-      </div>
-    </div>
-  </header>
+  <app-navbar />
 
   <div class="match-content">
 
-    <h2 class="match-title">Encontre seu match</h2>
+    <h1 class="match-title">Encontre seu match</h1>
     <p class="match-subtitle">Conte suas preferências e veja quais pets combinam com você.</p>
 
     <form [formGroup]="filtroForm" (ngSubmit)="buscarPets()" class="filtro-card">
       <div class="filtro-grid">
         <div class="campo">
-          <label class="form-label">Espécie</label>
-          <select class="form-select" formControlName="especie">
+          <label class="form-label" for="filtro-especie">Espécie</label>
+          <select id="filtro-especie" class="form-select" formControlName="especie">
             <option value="">Qualquer</option>
             <option value="cachorro">Cachorro</option>
             <option value="gato">Gato</option>
@@ -38,109 +22,93 @@
             <option value="periquito">Periquito</option>
           </select>
         </div>
+
         <div class="campo">
-          <label class="form-label">Porte</label>
-          <select class="form-select" formControlName="porte">
+          <label class="form-label" for="filtro-porte">Porte</label>
+          <select id="filtro-porte" class="form-select" formControlName="porte">
             <option value="">Qualquer</option>
             <option value="pequeno">Pequeno</option>
             <option value="medio">Médio</option>
             <option value="grande">Grande</option>
           </select>
         </div>
+
         <div class="campo">
-          <label class="form-label">Faixa etária</label>
-          <select class="form-select" formControlName="faixaEtaria">
+          <label class="form-label" for="filtro-faixa">Faixa etária</label>
+          <select id="filtro-faixa" class="form-select" formControlName="faixaEtaria">
             <option value="">Qualquer</option>
             <option value="filhote">Filhote</option>
             <option value="adulto">Adulto</option>
             <option value="idoso">Idoso</option>
           </select>
         </div>
+
         <div class="campo">
-          <label class="form-label">Sexo</label>
-          <select class="form-select" formControlName="sexo">
+          <label class="form-label" for="filtro-sexo">Sexo</label>
+          <select id="filtro-sexo" class="form-select" formControlName="sexo">
             <option value="">Qualquer</option>
             <option value="macho">Macho</option>
             <option value="femea">Fêmea</option>
           </select>
         </div>
-      </div>
-      <button type="submit" class="btn btn-mp btn-buscar">Buscar matches 🐾</button>
-    </form>
 
-    <div *ngIf="carregando" class="status-msg">Procurando pets para você...</div>
-
-    <div *ngIf="buscou && !carregando" class="resultados-section">
-      <p class="resultados-count" *ngIf="resultados.length">
-        {{ resultados.length }} pet(s) encontrado(s) com o seu perfil de busca.
-      </p>
-
-      <div *ngIf="!resultados.length" class="alerta-vazio">
-        Nenhum pet encontrado com esses filtros. Tente ampliar sua busca.
-      </div>
-
-      <div class="pets-grid">
-        <article class="pet-card" *ngFor="let pet of resultados">
-          <img [src]="pet.foto" [alt]="pet.nome" class="pet-card-img" />
-          <div class="pet-card-body">
-            <h5>{{ pet.nome }}</h5>
-            <p class="pet-card-info">{{ pet.raca }} · {{ pet.porte | titlecase }}</p>
-            <p class="pet-card-ong">{{ pet.ong }}</p>
-            <span *ngIf="jaTemMatch(pet)" class="badge-match">Match confirmado ✓</span>
-            <button class="btn btn-outline-mp pet-card-btn" (click)="verDetalhes(pet)">
-              {{ jaTemMatch(pet) ? 'Ver detalhes' : 'Dar Match' }}
-            </button>
-          </div>
-        </article>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<div class="modal-overlay" *ngIf="mostrarModalDetalhe" (click)="fecharModalDetalhe()">
-  <div class="modal-box" *ngIf="petSelecionado as pet" (click)="$event.stopPropagation()">
-    <div class="modal-box-header">
-      <h5 class="modal-box-title">{{ pet.nome }}</h5>
-      <button type="button" class="modal-close-btn" (click)="fecharModalDetalhe()" aria-label="Fechar">&times;</button>
-    </div>
-    <div class="modal-box-body">
-      <div class="detalhe-grid">
-        <img [src]="pet.foto" [alt]="pet.nome" class="detalhe-img" />
-        <div class="detalhe-info">
-          <p><strong>Raça:</strong> {{ pet.raca }}</p>
-          <p><strong>Idade:</strong> {{ pet.idadeAnos === 0 ? 'Filhote (menos de 1 ano)' : pet.idadeAnos + ' anos' }}</p>
-          <p><strong>Porte:</strong> {{ pet.porte | titlecase }}</p>
-          <p><strong>Sexo:</strong> {{ pet.sexo === 'macho' ? 'Macho' : 'Fêmea' }}</p>
-          <p><strong>Localização:</strong> {{ pet.cidade }}/{{ pet.estado }}</p>
-          <p><strong>ONG responsável:</strong> {{ pet.ong }}</p>
-          <p>
-            <span class="badge-info" [class.badge-ok]="pet.vacinado">{{ pet.vacinado ? 'Vacinado' : 'Vacinação pendente' }}</span>
-            <span class="badge-info" [class.badge-ok]="pet.castrado">{{ pet.castrado ? 'Castrado' : 'Castração pendente' }}</span>
-          </p>
-          <p class="mb-2"><strong>Temperamento:</strong></p>
-          <div class="mb-3">
-            <span class="badge-temperamento" *ngFor="let t of pet.temperamento">{{ t }}</span>
-          </div>
-          <p>{{ pet.descricao }}</p>
+        <div class="campo campo-cidade">
+          <label class="form-label" for="filtro-cidade">Cidade</label>
+          <select id="filtro-cidade" class="form-select" formControlName="cidade">
+            <option value="">Qualquer</option>
+            @for (cidade of cidades; track cidade) {
+              <option [value]="cidade">{{ cidade }}</option>
+            }
+          </select>
         </div>
       </div>
 
-      <div *ngIf="jaTemMatch(pet)" class="match-sucesso">
-        🎉 Vocês deram match! Entre em contato com a <strong>{{ pet.ong }}</strong> em
-        <strong>contato&#64;{{ pet.ong | lowercase | slice:0:3 }}.org.br</strong> para dar continuidade ao processo de adoção.
+      <div class="filtro-acoes">
+        <button type="submit" class="btn btn-mp btn-buscar">Buscar matches 🐾</button>
+        <button type="button" class="btn btn-outline-mp" (click)="limparFiltros()">Limpar filtros</button>
       </div>
-    </div>
-    <div class="modal-box-footer">
-      <button
-        *ngIf="!jaTemMatch(pet)"
-        type="button"
-        class="btn btn-mp"
-        (click)="confirmarMatch(pet)"
-      >
-        Confirmar Match 🐾
-      </button>
-      <button type="button" class="btn btn-outline-mp" (click)="fecharModalDetalhe()">Fechar</button>
-    </div>
+    </form>
+
+    @if (carregando) {
+      <div class="status-msg" role="status">Procurando pets para você...</div>
+    } @else {
+      <div class="resultados-section">
+        @if (resultados.length) {
+          <p class="resultados-count">{{ resultados.length }} pet(s) encontrado(s) com o seu perfil de busca.</p>
+        } @else {
+          <div class="alerta-vazio">Nenhum pet encontrado com esses filtros. Tente ampliar sua busca.</div>
+        }
+
+        <div class="pets-grid">
+          @for (pet of resultados; track pet.id) {
+            <article class="pet-card">
+              <img [src]="pet.foto" [alt]="'Foto de ' + pet.nome" class="pet-card-img" loading="lazy" />
+              <div class="pet-card-body">
+                <h2>{{ pet.nome }}</h2>
+                <p class="pet-card-info">{{ pet.raca }} · {{ pet.porte | titlecase }}</p>
+                <p class="pet-card-ong">{{ pet.ong }}</p>
+                @if (jaTemMatch(pet)) {
+                  <span class="badge-match">Match confirmado ✓</span>
+                }
+                <button type="button" class="btn btn-outline-mp pet-card-btn" (click)="verDetalhes(pet)">
+                  {{ jaTemMatch(pet) ? 'Ver detalhes' : 'Dar Match' }}
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    }
+
   </div>
 </div>
+
+@if (petSelecionado; as pet) {
+  <app-pet-detalhe
+    [pet]="pet"
+    acao="confirmar-match"
+    [matchConfirmado]="jaTemMatch(pet)"
+    (confirmar)="confirmarMatch(pet)"
+    (fechar)="fecharDetalhe()"
+  />
+}

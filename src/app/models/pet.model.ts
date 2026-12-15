@@ -22,7 +22,6 @@ export interface Pet {
   vacinado: boolean;
   castrado: boolean;
   dataResgate: string;
-  recemResgatado: boolean;
 }
 
 export interface PetFiltro {
@@ -30,4 +29,5 @@ export interface PetFiltro {
   porte?: Porte | '';
   faixaEtaria?: FaixaEtaria | '';
   sexo?: Sexo | '';
+  cidade?: string;
 }

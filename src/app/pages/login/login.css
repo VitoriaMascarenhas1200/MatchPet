@@ -1,67 +1,22 @@
-:root {
-  --seagreen: #2E8B57;
-  --seagreen-dark: #23703F;
-  --seagreen-light: #E7F5EE;
-  --text-dark: #2B3B34;
-  --text-muted: #5C6B65;
-}
-
-* {
-  box-sizing: border-box;
-}
-
 .login-page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
-
-/* ---------- HEADER (same style as home, logo only) ---------- */
-
-.navbar-mp {
-  display: flex;
-  align-items: center;
-  background-color: #ffffff;
-  border-bottom: 1px solid #e3ede8;
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  padding: 0.75rem 1.5rem;
-}
-
-.brand {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #2E8B57;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-}
-
-.brand-icon {
-  margin-right: 6px;
-}
-
-/* ---------- LAYOUT ---------- */
 
 .login-container {
   display: flex;
   flex: 1;
-  background-color: #FBFDFC;
 }
 
-/* ---------- LEFT: IMAGE WITH IMPACTFUL PHRASE ---------- */
+/* ---------- LADO ESQUERDO: IMAGEM + FRASE (só em telas grandes) ---------- */
 
 .login-left {
+  display: none;
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   position: relative;
   min-width: 400px;
   overflow: hidden;
-  display: none;
 }
 
 .pet-image {
@@ -74,24 +29,23 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(15, 40, 30, 0.35), rgba(15, 40, 30, 0.7));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 3rem 2.5rem;
 }
 
 .frase-impacto {
-  color: white;
+  position: absolute;
   left: 5%;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  color: #ffffff;
   font-weight: 800;
   font-size: 2.4rem;
   line-height: 1.25;
-  position: absolute;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
-/* ---------- RIGHT: LOGIN FORM (centered) ---------- */
+/* ---------- LADO DIREITO: FORMULÁRIO ---------- */
 
 .login-right {
   flex: 1;
@@ -102,7 +56,7 @@
 }
 
 .login-card {
-  background: white;
+  background: #ffffff;
   padding: 2.5rem 2rem;
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
@@ -111,63 +65,46 @@
 }
 
 .boas-vindas {
-  color: #2E8B57;
+  color: var(--seagreen-dark);
   font-weight: 700;
+  font-size: 1.4rem;
   margin: 0 0 1.5rem;
 }
 
-.text-center {
-  text-align: center;
-}
+/* ---------- CAMPOS ---------- */
 
-.mb-3 {
+.campo {
   margin-bottom: 1rem;
 }
-
-/* ---------- FORM FIELDS ---------- */
 
 .input-group {
   display: flex;
   align-items: center;
-  padding-left: 0.5rem; 
-  padding-right: 0.5rem;
-  border: 1px solid #d7e3dd;
+  padding: 0 0.5rem;
+  border: 1px solid var(--borda);
   border-radius: 10px;
   overflow: hidden;
-  background: white;
+  background: #ffffff;
   transition: border-color 0.2s;
 }
 
 .input-group:focus-within {
-  border-color: #2E8B57;
+  border-color: var(--seagreen);
 }
 
-.input-group-text {
-  padding: 0 0.75rem;
-  font-size: 1rem;
-  color: #2E8B57;
-  display: flex;
-  align-items: center;
+.input-group.invalido {
+  border-color: #b3261e;
 }
 
-.bi-envelope {
-  color: #23703F;
-  margin-left: 0.5rem; 
-  margin-right: 0.75rem;
-}
-
+.bi-envelope,
 .bi-lock {
-  color: #23703F;
-  margin-left: 0.5rem;
-  margin-right: 0.75rem;
-}
-
-.info-icon {
-  cursor: pointer;
+  color: var(--seagreen-dark);
+  margin: 0 0.75rem 0 0.5rem;
 }
 
 .form-control {
   flex: 1;
+  min-width: 0;
   border: none;
   outline: none;
   padding: 0.65rem 0.5rem 0.65rem 0;
@@ -175,43 +112,22 @@
   background: transparent;
 }
 
-/* ---------- BUTTON ---------- */
-
-.btn {
-  display: block;
-  width: 100%;
+.info-icon {
+  background: none;
   border: none;
-  border-radius: 24px;
-  padding: 0.7rem;
-  font-weight: 600;
-  font-size: 0.98rem;
+  padding: 0 0.75rem;
+  color: var(--seagreen-dark);
+  font-size: 1rem;
   cursor: pointer;
-  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
 }
 
-.btn-mp {
-  background-color: #2E8B57;
-  color: white;
-}
-
-.btn-mp:hover {
-  background-color: #23703F;
-}
-
-.btn-mp:disabled {
-  background-color: #a9d3bd;
-  cursor: not-allowed;
-}
-
-/* ---------- ALERT ---------- */
-
-.alert-danger {
-  background-color: #fdecea;
+.erro-campo {
+  display: block;
+  margin-top: 0.3rem;
   color: #b3261e;
-  border: 1px solid #f5c6c3;
-  border-radius: 8px;
-  padding: 0.6rem 0.9rem;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 
 /* ---------- LINKS ---------- */
@@ -224,7 +140,7 @@
 
 .cadastro-link a,
 .voltar-link {
-  color: #2E8B57;
+  color: var(--seagreen-dark);
   font-weight: 600;
   text-decoration: none;
 }
@@ -234,7 +150,7 @@
   text-decoration: underline;
 }
 
-/* ---------- RESPONSIVE ---------- */
+/* ---------- RESPONSIVO ---------- */
 
 @media (min-width: 900px) {
   .login-left {
@@ -243,10 +159,6 @@
 }
 
 @media (max-width: 480px) {
-  .navbar-mp {
-    padding: 0.65rem 1rem;
-  }
-
   .login-card {
     padding: 2rem 1.5rem;
     box-shadow: none;
