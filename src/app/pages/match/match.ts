@@ -23,10 +23,10 @@ export class MatchComponent implements OnInit {
 
   resultados: Pet[] = [];
   carregando = false;
+  erro = '';
 
   petSelecionado: Pet | null = null;
 
-  // Ids dos pets que a pessoa já deu match (carregado uma vez, evita ler o localStorage a cada card).
   private petsComMatch = new Set<number>();
 
   constructor(
@@ -47,13 +47,12 @@ export class MatchComponent implements OnInit {
       cidade: ['']
     });
 
-    this.cidades = this.petService.getCidades();
+    this.petService.getCidades().subscribe(cidades => (this.cidades = cidades));
 
     if (this.usuario) {
-      this.matchService.listar(this.usuario.email).forEach(r => this.petsComMatch.add(r.petId));
+      this.matchService.listar().subscribe(lista => lista.forEach(r => this.petsComMatch.add(r.pet.id)));
     }
 
-    // Já mostra os pets assim que a página abre.
     this.buscarPets();
   }
 
@@ -61,9 +60,17 @@ export class MatchComponent implements OnInit {
     this.carregando = true;
     const filtro = this.filtroForm.value as PetFiltro;
 
-    this.petService.buscarPets(filtro).subscribe(pets => {
-      this.resultados = pets;
-      this.carregando = false;
+    this.erro = '';
+    this.petService.buscarPets(filtro).subscribe({
+      next: pets => {
+        this.resultados = pets;
+        this.carregando = false;
+      },
+      error: () => {
+        this.erro = 'Não foi possível falar com o servidor. Tente novamente em instantes.';
+        this.resultados = [];
+        this.carregando = false;
+      }
     });
   }
 
@@ -84,8 +91,10 @@ export class MatchComponent implements OnInit {
     if (!this.usuario) {
       return;
     }
-    this.matchService.registrarMatch(this.usuario.email, pet.id);
-    this.petsComMatch.add(pet.id);
+    this.matchService.registrarMatch(pet.id).subscribe({
+      next: () => this.petsComMatch.add(pet.id),
+      error: () => (this.erro = 'Não foi possível salvar o match. Tente novamente.')
+    });
   }
 
   jaTemMatch(pet: Pet): boolean {

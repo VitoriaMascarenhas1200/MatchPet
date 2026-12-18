@@ -1,38 +1,18 @@
-import { Injectable } from '@angular/core';
-import { MatchRegistro, StatusMatch } from '../models/match.model';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { API_URL } from '../api';
+import { MatchRegistro } from '../models/match.model';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class MatchService {
+  private readonly http = inject(HttpClient);
 
-  private chave(email: string): string {
-    return `matchpet_matches_${email.toLowerCase()}`;
+  listar(): Observable<MatchRegistro[]> {
+    return this.http.get<MatchRegistro[]>(`${API_URL}/matches`);
   }
 
-  listar(email: string): MatchRegistro[] {
-    const dados = localStorage.getItem(this.chave(email));
-    return dados ? JSON.parse(dados) : [];
-  }
-
-  private salvar(email: string, registros: MatchRegistro[]): void {
-    localStorage.setItem(this.chave(email), JSON.stringify(registros));
-  }
-
-  registrarMatch(email: string, petId: number): void {
-    const registros = this.listar(email);
-    if (registros.some(r => r.petId === petId)) {
-      return;
-    }
-    registros.push({
-      petId,
-      status: 'aguardando_contato',
-      dataMatch: new Date().toISOString()
-    });
-    this.salvar(email, registros);
-  }
-
-  jaTemMatch(email: string, petId: number): boolean {
-    return this.listar(email).some(r => r.petId === petId);
+  registrarMatch(petId: number): Observable<void> {
+    return this.http.post<void>(`${API_URL}/matches/${petId}`, {});
   }
 }

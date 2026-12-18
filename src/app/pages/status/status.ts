@@ -1,11 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth';
-import { PetService } from '../../services/pets';
 import { MatchService } from '../../services/match';
-import { OngService } from '../../services/ongs';
 import { Pet } from '../../models/pet.model';
 import { User } from '../../models/user.model';
 import { StatusMatch } from '../../models/match.model';
@@ -15,6 +12,7 @@ interface MatchComPet {
   pet: Pet;
   status: StatusMatch;
   dataMatch: string;
+  ongWhatsapp: string;
 }
 
 @Component({
@@ -31,9 +29,7 @@ export class StatusComponent implements OnInit {
 
   constructor(
     private authService: AuthService,
-    private petService: PetService,
-    private matchService: MatchService,
-    private ongService: OngService
+    private matchService: MatchService
   ) {}
 
   ngOnInit(): void {
@@ -44,28 +40,12 @@ export class StatusComponent implements OnInit {
       return;
     }
 
-    const registros = this.matchService.listar(this.usuario.email);
-
-    if (!registros.length) {
-      this.carregando = false;
-      return;
-    }
-
-    // Busca todos os pets de uma vez e só mostra a lista quando todos chegarem.
-    forkJoin(registros.map(r => this.petService.getPetPorId(r.petId))).subscribe(pets => {
-      const lista: MatchComPet[] = [];
-
-      registros.forEach((registro, i) => {
-        const pet = pets[i];
-        if (pet) {
-          lista.push({ pet, status: registro.status, dataMatch: registro.dataMatch });
-        }
-      });
-
-      this.matches = lista.sort(
-        (a, b) => new Date(b.dataMatch).getTime() - new Date(a.dataMatch).getTime()
-      );
-      this.carregando = false;
+    this.matchService.listar().subscribe({
+      next: lista => {
+        this.matches = lista;
+        this.carregando = false;
+      },
+      error: () => (this.carregando = false)
     });
   }
 
@@ -78,13 +58,8 @@ export class StatusComponent implements OnInit {
     return labels[status];
   }
 
-  // Devolve o link do WhatsApp da ONG, ou null se a ONG não tiver número cadastrado.
   linkWhatsapp(match: MatchComPet): string | null {
-    const ong = this.ongService.getPorNome(match.pet.ong);
-    if (!ong) {
-      return null;
-    }
-    const mensagem = `Olá, ${ong.nome}! Tenho interesse em adotar o(a) ${match.pet.nome}, com quem dei match no MatchPet. Podemos conversar sobre os próximos passos?`;
-    return `https://wa.me/${ong.whatsapp}?text=${encodeURIComponent(mensagem)}`;
+    const mensagem = `Olá, ${match.pet.ong}! Tenho interesse em adotar o(a) ${match.pet.nome}, com quem dei match no MatchPet. Podemos conversar sobre os próximos passos?`;
+    return `https://wa.me/${match.ongWhatsapp}?text=${encodeURIComponent(mensagem)}`;
   }
 }

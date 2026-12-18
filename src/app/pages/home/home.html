@@ -2,43 +2,45 @@
 
   <app-navbar [mostrarDarMatch]="true" />
 
-  <section>
-    class="hero-carousel"
-    aria-label="Destaques do MatchPet"
-    /* (mouseenter)="pausarCarrossel()"
-    (mouseleave)="iniciarCarrossel()" */
-  >
-    <div class="carousel-track" aria-hidden="true">
-      @for (slide of slides; track slide; let i = $index) {
-        <div
-          class="carousel-slide"
-          [class.ativo]="i === slideAtivo"
-          [style.background-image]="'url(' + slide + ')'"
-        ></div>
-      }
-    </div>
+<section>
+    <div
+      class="hero-carousel"
+      aria-label="Destaques do MatchPet"
+      (mouseenter)="pausarCarrossel()"
+      (mouseleave)="iniciarCarrossel()"
+    >
+      <div class="carousel-track" aria-hidden="true">
+        @for (slide of slides; track slide; let i = $index) {
+          <div
+            class="carousel-slide"
+            [class.ativo]="i === slideAtivo"
+            [style.background-image]="'url(' + slide + ')'"
+          ></div>
+        }
+      </div>
 
-    <div class="hero-overlay"></div>
+      <div class="hero-overlay"></div>
 
-    <div class="hero-content">
-      <h1>Encontre seu novo melhor amigo!</h1>
-      <p>Conectamos ONGs de proteção animal a pessoas prontas para dar um novo lar a pets resgatados.</p>
-      <button type="button" class="btn btn-mp btn-lg" (click)="darMatch()">Dar Match 🐾</button>
-    </div>
+      <div class="hero-content">
+        <h1>Encontre seu novo melhor amigo!</h1>
+        <p>Conectamos ONGs de proteção animal a pessoas prontas para dar um novo lar a pets resgatados.</p>
+        <button type="button" class="btn btn-mp btn-lg" (click)="darMatch()">Dar Match 🐾</button>
+      </div>
 
-    <button type="button" class="arrow arrow-left" (click)="anterior()" aria-label="Slide anterior">&#10094;</button>
-    <button type="button" class="arrow arrow-right" (click)="proximo()" aria-label="Próximo slide">&#10095;</button>
+      <button type="button" class="arrow arrow-left" (click)="anterior()" aria-label="Slide anterior">&#10094;</button>
+      <button type="button" class="arrow arrow-right" (click)="proximo()" aria-label="Próximo slide">&#10095;</button>
 
-    <div class="carousel-dots">
-      @for (slide of slides; track slide; let i = $index) {
-        <button
-          type="button"
-          class="dot"
-          [class.ativo]="i === slideAtivo"
-          (click)="irParaSlide(i)"
-          [attr.aria-label]="'Ir para o slide ' + (i + 1)"
-        ></button>
-      }
+      <div class="carousel-dots">
+        @for (slide of slides; track slide; let i = $index) {
+          <button
+            type="button"
+            class="dot"
+            [class.ativo]="i === slideAtivo"
+            (click)="irParaSlide(i)"
+            [attr.aria-label]="'Ir para o slide ' + (i + 1)"
+          ></button>
+        }
+      </div>
     </div>
   </section>
 
