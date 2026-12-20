@@ -14,6 +14,29 @@
   --fundo: #FBFDFC;
 }
 
+/* ETIQUETAS, CARREGAMENTO (ESQUELETO) E AVISOS */
+.pet-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.6rem; }
+.pet-tag {
+  background: var(--seagreen-light);
+  color: var(--seagreen-darker);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 12px;
+}
+.skeleton-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07); padding-bottom: 1.25rem; }
+.skeleton-img, .skeleton-line {
+  background: linear-gradient(90deg, #e9f0ec 25%, #f6faf8 50%, #e9f0ec 75%);
+  background-size: 200% 100%;
+  animation: brilho 1.4s linear infinite;
+}
+.skeleton-img { height: 200px; }
+.skeleton-line { height: 14px; border-radius: 7px; margin: 1rem 1.1rem 0; }
+.skeleton-line.curta { width: 45%; }
+@keyframes brilho { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-img, .skeleton-line { animation: none; } }
+.aviso-servidor { text-align: center; color: var(--text-muted); margin: 0 0 1rem; }
+
 /* =====================================================
    BASE
    ===================================================== */

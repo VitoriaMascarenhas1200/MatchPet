@@ -1,11 +1,12 @@
 import { Component, ElementRef, HostListener, Input, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { IconePataComponent } from '../../components/icone-pata/icone-pata';
 import { AuthService } from '../../services/auth';
 import { User } from '../../models/user.model';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink],
+  imports: [RouterLink, IconePataComponent],
   templateUrl: 'navbar.html',
   styleUrl: 'navbar.css'
 })

@@ -7,6 +7,9 @@
     <h1 class="status-title">Meus matches</h1>
     <p class="status-subtitle">Acompanhe o andamento de cada match e fale diretamente com a ONG.</p>
 
+    @if (erro) {
+      <div class="alerta-vazio" role="alert">{{ erro }}</div>
+    }
     @if (carregando) {
       <div class="status-msg" role="status">Carregando seu histórico...</div>
     } @else if (!matches.length) {
@@ -29,11 +32,22 @@
 
               <p class="match-card-data">Match em {{ item.dataMatch | date:'dd/MM/yyyy' }}</p>
 
+              <label class="status-troca">
+                Andamento:
+                <select [value]="item.status" (change)="mudarStatus(item, $event)">
+                  @for (opcao of statusOpcoes; track opcao) {
+                    <option [value]="opcao" [selected]="opcao === item.status">{{ statusLabel(opcao) }}</option>
+                  }
+                </select>
+              </label>
+
               @if (linkWhatsapp(item); as link) {
                 <a [href]="link" target="_blank" rel="noopener" class="btn btn-mp btn-whatsapp">
                   Falar com a ONG no WhatsApp
                 </a>
               }
+
+              <button type="button" class="btn-desfazer" (click)="desfazer(item)">Desfazer match</button>
             </div>
           </article>
         }
@@ -41,4 +55,15 @@
     }
 
   </div>
+
+  @if (matchParaDesfazer; as m) {
+    <app-modal titulo="Desfazer match" tamanho="sm" [centralizarRodape]="true" (fechar)="matchParaDesfazer = null">
+      <p class="text-center">Deseja mesmo desfazer o match com {{ m.pet.nome }}?</p>
+      <div rodape class="rodape-botoes">
+        <button type="button" class="btn btn-outline-mp" (click)="matchParaDesfazer = null">Cancelar</button>
+        <button type="button" class="btn-perigo" (click)="confirmarDesfazer()">Desfazer match</button>
+      </div>
+    </app-modal>
+  }
+
 </div>

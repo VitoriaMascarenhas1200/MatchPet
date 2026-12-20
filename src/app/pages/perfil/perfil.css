@@ -1,0 +1,13 @@
+.perfil-wrapper { min-height: 100vh; background: var(--fundo); }
+.perfil-content { max-width: 560px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.perfil-title { color: var(--seagreen-darker); margin-bottom: 1rem; }
+.perfil-card { background: #fff; border: 1px solid var(--borda); border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+.perfil-card h2 { font-size: 1.15rem; margin: 0 0 0.75rem; }
+.perfil-card label { display: block; font-size: 0.9rem; color: var(--text-muted); margin-top: 0.6rem; }
+.perfil-card input { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--borda); border-radius: 8px; margin-top: 0.25rem; }
+.perfil-card .btn { margin-top: 1rem; }
+.aviso { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--seagreen-dark); }
+.aviso-erro { color: #b3261e; }
+.perfil-perigo { border-color: #e6b8b4; }
+.btn-excluir { background: #b3261e; color: #fff; border: none; border-radius: 8px; padding: 0.6rem 1rem; margin-top: 1rem; cursor: pointer; }
+.btn-cancelar { background: none; border: none; text-decoration: underline; margin-left: 0.75rem; cursor: pointer; color: var(--text-muted); }

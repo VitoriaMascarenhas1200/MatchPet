@@ -29,5 +29,11 @@ export const routes: Routes = [
     title: 'MatchPet | Meus matches',
     loadComponent: () => import('./pages/status/status').then(m => m.StatusComponent),
     canActivate: [authGuard]
+  },
+    {
+    path: 'perfil',
+    title: 'MatchPet | Meu perfil',
+    loadComponent: () => import('./pages/perfil/perfil').then(m => m.PerfilComponent),
+    canActivate: [authGuard]
   }
 ];

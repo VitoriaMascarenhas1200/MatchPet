@@ -132,3 +132,8 @@
     padding: 1rem;
   }
 }
+.status-troca { display: block; margin: 0.6rem 0; font-size: 0.9rem; color: var(--text-muted); }
+.status-troca select { margin-left: 0.4rem; padding: 0.3rem 0.5rem; border: 1px solid var(--borda); border-radius: 8px; }
+.btn-desfazer { display: block; margin-top: 0.6rem; background: none; border: none; color: #b3261e; text-decoration: underline; cursor: pointer; padding: 0; font-size: 0.9rem; }
+.rodape-botoes { display: flex; gap: 0.75rem; justify-content: center; }
+.btn-perigo { background: #b3261e; color: #fff; border: none; border-radius: 8px; padding: 0.5rem 1rem; cursor: pointer; }

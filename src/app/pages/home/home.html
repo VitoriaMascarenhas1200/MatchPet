@@ -1,6 +1,6 @@
 <div class="home-wrapper">
 
-  <app-navbar [mostrarDarMatch]="true" />
+  <app-navbar />
 
 <section>
     <div
@@ -24,7 +24,7 @@
       <div class="hero-content">
         <h1>Encontre seu novo melhor amigo!</h1>
         <p>Conectamos ONGs de proteção animal a pessoas prontas para dar um novo lar a pets resgatados.</p>
-        <button type="button" class="btn btn-mp btn-lg" (click)="darMatch()">Dar Match 🐾</button>
+        <button type="button" class="btn btn-mp btn-lg" (click)="darMatch()">Dar Match <app-icone-pata /></button>
       </div>
 
       <button type="button" class="arrow arrow-left" (click)="anterior()" aria-label="Slide anterior">&#10094;</button>
@@ -44,10 +44,32 @@
     </div>
   </section>
 
-  @if (petsRecentes.length) {
+  @if (carregandoPets) {
+    <section class="pets-section" aria-busy="true">
+      <h2 class="section-title">Resgatados recentemente</h2>
+      @if (servidorDemorando) {
+        <p class="aviso-servidor" role="status">Acordando o servidor, só mais um instante…</p>
+      }
+      <div class="pets-grid">
+        @for (n of [1, 2, 3]; track n) {
+          <div class="skeleton-card">
+            <div class="skeleton-img"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line curta"></div>
+          </div>
+        }
+      </div>
+    </section>
+  } @else if (erroPets) {
+    <section class="pets-section">
+      <p class="aviso-servidor" role="alert">Não conseguimos carregar os pets agora.</p>
+      <div class="text-center">
+        <button type="button" class="btn btn-outline-mp" (click)="carregarPets()">Tentar de novo</button>
+      </div>
+    </section>
+  } @else if (petsRecentes.length) {
     <section class="pets-section">
       <h2 class="section-title">Resgatados recentemente</h2>
-
       <div class="pets-grid">
         @for (pet of petsRecentes; track pet.id) {
           <article class="pet-card">
@@ -56,6 +78,10 @@
               <h3>{{ pet.nome }}</h3>
               <p class="pet-card-meta">{{ pet.raca }} · {{ pet.idadeAnos | idadePet }}</p>
               <p class="pet-card-location">{{ pet.cidade }}/{{ pet.estado }}</p>
+              <div class="pet-tags">
+                @if (pet.vacinado) { <span class="pet-tag">Vacinado</span> }
+                @if (pet.castrado) { <span class="pet-tag">Castrado</span> }
+              </div>
               <span class="badge-ong">{{ pet.ong }}</span>
               <button type="button" class="btn btn-mp pet-card-btn" (click)="verDetalhes(pet)">
                 Ver detalhes
@@ -66,7 +92,6 @@
       </div>
     </section>
   }
-
 </div>
 
 @if (petSelecionado; as pet) {

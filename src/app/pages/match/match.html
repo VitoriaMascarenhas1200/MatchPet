@@ -87,6 +87,10 @@
                 <h2>{{ pet.nome }}</h2>
                 <p class="pet-card-info">{{ pet.raca }} · {{ pet.porte | titlecase }}</p>
                 <p class="pet-card-ong">{{ pet.ong }}</p>
+                <div class="pet-tags">
+                  @if (pet.vacinado) { <span class="pet-tag">Vacinado</span> }
+                  @if (pet.castrado) { <span class="pet-tag">Castrado</span> }
+                </div>
                 @if (jaTemMatch(pet)) {
                   <span class="badge-match">Match confirmado ✓</span>
                 }

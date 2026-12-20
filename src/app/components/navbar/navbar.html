@@ -1,12 +1,12 @@
 <header class="navbar-mp">
   <a routerLink="/" class="brand">
-    <span class="brand-icon" aria-hidden="true">🐾</span> MatchPet
+      <span class="brand-icon"><app-icone-pata /></span> MatchPet 
   </a>
 
   @if (!somenteLogo) {
     <div class="nav-actions">
       @if (mostrarDarMatch) {
-        <button type="button" class="btn btn-mp btn-sm" (click)="darMatch()">Dar Match 🐾</button>
+        <button type="button" class="btn btn-mp btn-sm" (click)="darMatch()">Dar Match <app-icone-pata /></button>
       }
 
       @if (usuario) {
@@ -19,7 +19,7 @@
             aria-haspopup="true"
             aria-label="Menu do usuário"
           >
-            <span aria-hidden="true">👤</span>
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
             <span class="user-name">{{ usuario.nome }}</span>
           </button>
 
@@ -29,6 +29,7 @@
               <a routerLink="/" (click)="fecharMenu()">Home</a>
               <a routerLink="/match" (click)="fecharMenu()">Match</a>
               <a routerLink="/status" (click)="fecharMenu()">Status</a>
+              <a routerLink="/perfil" (click)="fecharMenu()">Meu perfil</a>
               <button type="button" (click)="logout()">Sair</button>
             </div>
           }

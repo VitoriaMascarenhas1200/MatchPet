@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { PetService } from '../../services/pets';
 import { Pet } from '../../models/pet.model';
+import{ IconePataComponent } from '../../components/icone-pata/icone-pata';
 import { IdadePetPipe } from '../../pipes/idade-pet.pipe';
 import { NavbarComponent } from '../../components/navbar/navbar';
 import { ModalComponent } from '../../components/modal/modal';
@@ -12,7 +13,7 @@ import { PetDetalheComponent } from '../../components/pet-detalhe/pet-detalhe';
   selector: 'app-home',
   templateUrl: './home.html',
   styleUrls: ['./home.css'],
-  imports: [NavbarComponent, ModalComponent, PetDetalheComponent, IdadePetPipe]
+  imports: [NavbarComponent, ModalComponent, PetDetalheComponent, IdadePetPipe, IconePataComponent]
 })
 export class HomeComponent implements OnInit, OnDestroy {
 
@@ -36,15 +37,43 @@ export class HomeComponent implements OnInit, OnDestroy {
     private router: Router
   ) {}
 
+  carregandoPets = true;
+  servidorDemorando = false;
+  erroPets = false;
+  private avisoTimer?: ReturnType<typeof setTimeout>;
+
   ngOnInit(): void {
-    this.petService.getPetsRecentes().subscribe(pets => {
-      this.petsRecentes = pets;
-    });
+    this.carregarPets();
     this.iniciarCarrossel();
+  }
+
+  carregarPets(): void {
+    this.carregandoPets = true;
+    this.erroPets = false;
+    this.servidorDemorando = false;
+    // A API gratuita pode levar cerca de 1 minuto para acordar: avisa depois de 5 s.
+    this.avisoTimer = setTimeout(() => (this.servidorDemorando = true), 5000);
+    this.petService.getPetsRecentes().subscribe({
+      next: pets => {
+        this.petsRecentes = pets;
+        this.finalizarCarga();
+      },
+      error: () => {
+        this.erroPets = true;
+        this.finalizarCarga();
+      }
+    });
+  }
+
+  private finalizarCarga(): void {
+    clearTimeout(this.avisoTimer);
+    this.carregandoPets = false;
+    this.servidorDemorando = false;
   }
 
   ngOnDestroy(): void {
     this.pausarCarrossel();
+    clearTimeout(this.avisoTimer);
   }
 
   // ---------- Carrossel ----------
