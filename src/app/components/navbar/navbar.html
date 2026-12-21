@@ -30,6 +30,9 @@
               <a routerLink="/match" (click)="fecharMenu()">Match</a>
               <a routerLink="/status" (click)="fecharMenu()">Status</a>
               <a routerLink="/perfil" (click)="fecharMenu()">Meu perfil</a>
+                            @if (usuario.papel === 'admin') {
+                <a routerLink="/admin" (click)="fecharMenu()">Painel admin</a>
+              }
               <button type="button" (click)="logout()">Sair</button>
             </div>
           }

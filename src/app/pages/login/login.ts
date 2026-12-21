@@ -74,7 +74,7 @@ export class LoginComponent implements OnInit {
     this.authService.login(dados.email, dados.senha).subscribe({
       next: (user) => {
         this.authService.salvarUsuario(user);
-        this.router.navigateByUrl(this.destino);
+        this.router.navigateByUrl(user.papel === 'admin' ? '/admin' : this.destino);
       },
       error: (err) => {
         this.enviando = false;

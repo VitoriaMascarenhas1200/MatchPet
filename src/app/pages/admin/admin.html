@@ -1,0 +1,157 @@
+<div class="admin-wrapper">
+  <app-navbar />
+
+  <div class="admin-content">
+    <h1 class="admin-title">Painel do administrador</h1>
+
+    <div class="admin-abas" role="tablist">
+      <button type="button" [class.ativa]="aba === 'resumo'" (click)="aba = 'resumo'">Resumo</button>
+      <button type="button" [class.ativa]="aba === 'pets'" (click)="aba = 'pets'">Pets</button>
+      <button type="button" [class.ativa]="aba === 'matches'" (click)="aba = 'matches'">Matches</button>
+    </div>
+
+    @if (erro) {
+      <p class="admin-msg admin-erro" role="alert">{{ erro }}</p>
+    }
+    @if (aviso) {
+      <p class="admin-msg" role="status">{{ aviso }}</p>
+    }
+
+    @if (aba === 'resumo') {
+      <section class="admin-cards">
+        <div class="admin-card"><strong>{{ resumo?.usuarios ?? '-' }}</strong><span>Usuários</span></div>
+        <div class="admin-card"><strong>{{ resumo?.pets ?? '-' }}</strong><span>Pets</span></div>
+        <div class="admin-card"><strong>{{ resumo?.ongs ?? '-' }}</strong><span>ONGs</span></div>
+        <div class="admin-card"><strong>{{ resumo?.matches ?? '-' }}</strong><span>Matches</span></div>
+        <div class="admin-card destaque"><strong>{{ resumo?.aguardandoContato ?? '-' }}</strong><span>Aguardando contato</span></div>
+      </section>
+    }
+
+    @if (aba === 'pets') {
+      <section>
+        <div class="admin-barra">
+          <h2>Pets cadastrados</h2>
+          <button type="button" class="btn btn-mp btn-sm" (click)="novoPet()">Novo pet</button>
+        </div>
+
+        @if (formAberto) {
+          <form class="admin-form" [formGroup]="petForm" (ngSubmit)="salvarPet()" novalidate>
+            <h3>{{ editandoId ? 'Editar pet' : 'Novo pet' }}</h3>
+            <div class="admin-grid">
+              <label>Nome <input formControlName="nome" /></label>
+              <label>Espécie
+                <select formControlName="especie">
+                  @for (e of especies; track e) { <option [value]="e">{{ e }}</option> }
+                </select>
+              </label>
+              <label>Raça <input formControlName="raca" /></label>
+              <label>Porte
+                <select formControlName="porte">
+                  <option value="pequeno">pequeno</option>
+                  <option value="medio">médio</option>
+                  <option value="grande">grande</option>
+                </select>
+              </label>
+              <label>Faixa etária
+                <select formControlName="faixaEtaria">
+                  <option value="filhote">filhote</option>
+                  <option value="adulto">adulto</option>
+                  <option value="idoso">idoso</option>
+                </select>
+              </label>
+              <label>Idade (anos) <input type="number" formControlName="idadeAnos" min="0" max="40" /></label>
+              <label>Sexo
+                <select formControlName="sexo">
+                  <option value="macho">macho</option>
+                  <option value="femea">fêmea</option>
+                </select>
+              </label>
+              <label>Cidade <input formControlName="cidade" /></label>
+              <label>Estado (UF) <input formControlName="estado" maxlength="2" /></label>
+              <label>ONG
+                <select formControlName="ongId">
+                  @for (o of ongs; track o.id) { <option [ngValue]="o.id">{{ o.nome }}</option> }
+                </select>
+              </label>
+              <label>Foto (ex.: /img/nome.jpg) <input formControlName="foto" /></label>
+              <label>Data do resgate <input type="date" formControlName="dataResgate" /></label>
+              <label class="largo">Descrição <textarea rows="3" formControlName="descricao"></textarea></label>
+              <label class="largo">Temperamento (separado por vírgula) <input formControlName="temperamento" /></label>
+              <label class="check"><input type="checkbox" formControlName="vacinado" /> Vacinado</label>
+              <label class="check"><input type="checkbox" formControlName="castrado" /> Castrado</label>
+            </div>
+            @if (petForm.invalid && petForm.touched) {
+              <p class="admin-msg admin-erro">Preencha todos os campos obrigatórios.</p>
+            }
+            <div class="admin-acoes">
+              <button type="submit" class="btn btn-mp btn-sm">Salvar</button>
+              <button type="button" class="btn btn-outline-mp btn-sm" (click)="cancelarForm()">Cancelar</button>
+            </div>
+          </form>
+        }
+
+        <div class="admin-tabela">
+          <table>
+            <thead>
+              <tr><th>Nome</th><th>Espécie</th><th>Cidade</th><th>ONG</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              @for (p of pets; track p.id) {
+                <tr>
+                  <td>{{ p.nome }}</td>
+                  <td>{{ p.especie }}</td>
+                  <td>{{ p.cidade }}/{{ p.estado }}</td>
+                  <td>{{ nomeOng(p.ongId) }}</td>
+                  <td class="admin-linha-acoes">
+                    <button type="button" class="link" (click)="editarPet(p)">Editar</button>
+                    @if (excluindoId === p.id) {
+                      <span>Excluir e apagar os matches dele?</span>
+                      <button type="button" class="link perigo" (click)="excluirPet(p.id)">Sim</button>
+                      <button type="button" class="link" (click)="excluindoId = 0">Não</button>
+                    } @else {
+                      <button type="button" class="link perigo" (click)="excluindoId = p.id">Excluir</button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5">Nenhum pet cadastrado.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (aba === 'matches') {
+      <section>
+        <h2>Matches dos usuários</h2>
+        <div class="admin-tabela">
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Usuário</th><th>Pet</th><th>ONG</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              @for (m of matches; track m.id) {
+                <tr>
+                  <td>{{ m.dataMatch | date: 'dd/MM/yyyy' }}</td>
+                  <td>{{ m.usuarioNome }}<br /><small>{{ m.usuarioEmail }}</small></td>
+                  <td>{{ m.petNome }}</td>
+                  <td>{{ m.ong }}</td>
+                  <td>
+                    <select [value]="m.status" (change)="mudarStatus(m, $event)">
+                      @for (s of statusOpcoes; track s) {
+                        <option [value]="s" [selected]="s === m.status">{{ statusTexto[s] }}</option>
+                      }
+                    </select>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5">Nenhum match ainda.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  </div>
+</div>

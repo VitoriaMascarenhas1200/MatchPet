@@ -30,6 +30,10 @@ export class AuthService {
     return !!this.getUsuario()?.token;
   }
 
+  isAdmin(): boolean {
+    return this.getUsuario()?.papel === 'admin';
+  }
+
   logout(): void {
     sessionStorage.removeItem(this.SESSION_KEY);
   }

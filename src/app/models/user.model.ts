@@ -3,6 +3,7 @@ export interface User {
   nome: string;
   email: string;
   token: string;
+  papel: string;
   aceitouTermos: boolean;
   aceitouLGPD: boolean;
   criadoEm: string;

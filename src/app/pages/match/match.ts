@@ -8,6 +8,7 @@ import { Pet, PetFiltro } from '../../models/pet.model';
 import { User } from '../../models/user.model';
 import { NavbarComponent } from '../../components/navbar/navbar';
 import { PetDetalheComponent } from '../../components/pet-detalhe/pet-detalhe';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-match',
@@ -91,9 +92,19 @@ export class MatchComponent implements OnInit {
     if (!this.usuario) {
       return;
     }
+    this.erro = '';
+    // Regra de negócio: no máximo 3 matches por usuário (a API também valida).
+    if (!this.petsComMatch.has(pet.id) && this.petsComMatch.size >= 3) {
+      this.erro = 'Você já atingiu o limite de 3 matches. Desfaça um match na tela de Status para dar outro.';
+      this.petSelecionado = null;
+      return;
+    }
     this.matchService.registrarMatch(pet.id).subscribe({
       next: () => this.petsComMatch.add(pet.id),
-      error: () => (this.erro = 'Não foi possível salvar o match. Tente novamente.')
+      error: (e: HttpErrorResponse) => {
+        this.erro = e.error?.message ?? 'Não foi possível salvar o match. Tente novamente.';
+        this.petSelecionado = null;
+      }
     });
   }
 

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guard/auth-guard';
+import { adminGuard } from './guard/admin-guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -29,6 +30,12 @@ export const routes: Routes = [
     title: 'MatchPet | Meus matches',
     loadComponent: () => import('./pages/status/status').then(m => m.StatusComponent),
     canActivate: [authGuard]
+  },
+  {
+    path: 'admin',
+    title: 'MatchPet | Painel do administrador',
+    loadComponent: () => import('./pages/admin/admin').then(m => m.AdminComponent),
+    canActivate: [adminGuard]
   },
     {
     path: 'perfil',
